@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Persona</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 py-10">
+
+<div class="max-w-5xl mx-auto px-4">
+
+    {% if persona %}
+
+    <!-- PERSONA SECTION -->
+    <div class="max-w-5xl mx-auto mb-16 px-6">
+
+        <!-- CARD -->
+        <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 text-center border border-gray-100">
+
+            <!-- TITLE -->
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">
+                Your Customer Persona
+            </h2>
+
+            <!-- PERSONA NAME -->
+            <p class="text-2xl font-semibold text-emerald-600 mt-3">
+                {{ persona }}
+            </p>
+
+            <p class="text-gray-500 mt-2">
+                You are identified as a <span class="font-semibold">{{ persona }}</span> customer based on your preferences.
+            </p>
+
+
+            <!-- STATS GRID -->
+            <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+
+                <!-- Liked -->
+                <div class="bg-emerald-50 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                    <p class="text-3xl font-bold text-emerald-700">
+                        {{ liked_count }}
+                    </p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Liked Products
+                    </p>
+                </div>
+
+                <!-- Categories -->
+                <div class="bg-blue-50 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                    <p class="text-3xl font-bold text-blue-700">
+                        {{ variety }}
+                    </p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Categories
+                    </p>
+                </div>
+
+                <!-- Price -->
+                <div class="bg-purple-50 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                    <p class="text-3xl font-bold text-purple-700">
+                        ₹{{ avg_price }}
+                    </p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Avg Price
+                    </p>
+                </div>
+
+                <!-- Eco -->
+                <div class="bg-amber-50 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                    <p class="text-3xl font-bold text-amber-700">
+                        {{ eco_ratio }}%
+                    </p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Eco Score
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+            <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+
+                <a href="{% url 'recommend' %}"
+                class="px-6 py-3 bg-gray-200 text-gray-800 font-semibold rounded-xl hover:bg-gray-300 transition shadow">
+                    ← Back to Products
+                </a>
+
+                <a href="{% url 'suggestion' %}"
+                class="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow">
+                    Get Recommendations✨
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="max-w-xl mx-auto mt-24 text-center bg-white p-10 rounded-2xl shadow-lg border border-gray-100">
+
+        <p class="text-2xl font-semibold text-gray-700">
+            No liked products yet
+        </p>
+
+        <p class="text-gray-500 mt-2">
+            Like some products to generate your persona and recommendations.
+        </p>
+
+        <a href="{% url 'recommend' %}"
+        class="inline-block mt-6 px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow">
+            Explore Products
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- LIKED PRODUCTS -->
+    {% if liked_products %}
+    <h3 class="text-2xl font-bold text-gray-800 mb-6">Your Favorite Products</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
+
+        {% for r in liked_products %}
+        <div class="bg-white rounded-2xl shadow-md p-5 flex items-center gap-5 hover:shadow-lg transition">
+
+            <!-- Product Image -->
+            <img src="{{ r.img_url }}"
+                alt="{{ r.title }}"
+                class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl border border-gray-200"
+                onerror="this.onerror=null; this.src='https://placehold.co/80x80/6b7280/FFFFFF?text=No+Image';">
+
+            <!-- Product Details -->
+            <div class="flex-grow min-w-0">
+                <p class="font-semibold text-gray-800 text-sm sm:text-base truncate" title="{{ r.title }}">
+                    {{ r.title }}
+                </p>
+
+                <p class="text-xl font-bold text-indigo-600 mt-1">
+                    ₹{{ r.price }}
+                </p>
+
+                <div class="flex items-center gap-3 mt-3">
+
+                    <!-- View Button -->
+                    <a href="{{ r.url }}" target="_blank"
+                    class="px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow transition">
+                        View
+                    </a>
+
+                    <!-- Remove Button -->
+                    <form method="POST" action="{% url 'remove_liked' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ r.product_id }}">
+                        <button class="px-4 py-2 rounded-full bg-red-500 text-white text-sm font-medium hover:bg-red-600 shadow transition">
+                            Remove
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
+

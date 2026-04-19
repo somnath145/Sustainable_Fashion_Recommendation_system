@@ -1,0 +1,237 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainable Fashion Recommender</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10B981',
+                        accent: '#EF4444',
+                        background: '#F9FAFB',
+                        card: '#FFFFFF',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="font-sans bg-background min-h-screen p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto">
+
+        <!-- NEW PROFESSIONAL HEADER -->
+        <!-- PROFESSIONAL HEADER -->
+<header class="bg-white shadow-lg rounded-xl px-6 py-5 mb-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+        <!-- LEFT SIDE -->
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 tracking-tight">
+                Sustainable Style Finder
+            </h1>
+            <p class="text-gray-500 mt-1 text-sm">
+                Find fashion that fits your values.
+            </p>
+        </div>
+
+        <!-- RIGHT SIDE BUTTON GROUP -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+
+            <a href="{% url 'home' %}"
+               class="text-center px-6 py-2.5 bg-white border border-emerald-600 text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition duration-200">
+                Home
+            </a>
+
+            <a href="{% url 'analyze_user' %}"
+               class="text-center px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg shadow-md hover:bg-emerald-700 transition duration-200">
+                🔍 Analyze My Style
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+        <!-- END HEADER -->
+
+
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-10 border border-gray-200">
+            <form method="POST" action="{% url 'recommend' %}" class="space-y-6">
+                {% csrf_token %}
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="flex flex-col w-full sm:w-1/2">
+                        <label for="persona" class="text-lg font-medium text-gray-700 mb-2">🌿 Select Your Priority:</label>
+                        <select id="persona" name="persona"
+                            class="p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary bg-gray-50 transition duration-150 ease-in-out">
+                            <option value="Eco-conscious" {% if persona == 'Eco-conscious' %}selected{% endif %}>🌿 Eco-conscious (Highest Eco-Score)</option>
+                            <option value="Price-sensitive" {% if persona == 'Price-sensitive' %}selected{% endif %}>💰 Price-sensitive (Lowest Price)</option>
+                            <option value="Trend-driven" {% if persona == 'Trend-driven' %}selected{% endif %}>✨ Trend-driven (Balanced Score)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col w-full sm:w-1/2">
+                        <label for="price_range" class="text-lg font-medium text-gray-700 mb-2">💰 Select Price Range:</label>
+                        <select name="price_range" id="price_range"
+                            class="p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary bg-gray-50 transition duration-150 ease-in-out">
+                            <option value="<100" {% if price_range == '<100' %}selected{% endif %}>Below ₹100</option>
+                            <option value="<500" {% if price_range == '<500' %}selected{% endif %}>₹100 - ₹500</option>
+                            <option value="<1000" {% if price_range == '<1000' %}selected{% endif %}>₹500 - ₹1000</option>
+                            <option value=">1000" {% if price_range == '>1000' %}selected{% endif %}>Above ₹1000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="flex flex-col w-full sm:w-1/2">
+                        <label for="rating" class="text-lg font-medium text-gray-700 mb-2">⭐ Rating:</label>
+                        <select name="rating" id="rating"
+                            class="p-3 border border-gray-300 rounded-lg bg-gradient-to-r from-emerald-50 to-green-100 focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 text-gray-800 transition duration-150 ease-in-out">
+                            <option value="High" {% if rating == 'High' %}selected{% endif %}>🌟 4 & above</option>
+                            <option value="Medium" {% if rating == 'Medium' %}selected{% endif %}>👍 3 & above</option>
+                            <option value="Low" {% if rating == 'Low' %}selected{% endif %}>⚠️ Low rating</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col w-full sm:w-1/2">
+                        <label for="category" class="text-lg font-medium text-gray-700 mb-2">👕 Category:</label>
+                        <select name="category" id="category"
+                            class="p-3 border border-gray-300 rounded-lg bg-gradient-to-r from-blue-50 to-indigo-100 focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-gray-800 transition duration-150 ease-in-out">
+                            <option value="all" {% if category == 'all' %}selected{% endif %}>ALL</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-center pt-4">
+                    <button type="submit"
+                        class="px-8 py-3 bg-emerald-500 text-white font-semibold rounded-lg shadow-md hover:bg-emerald-600 transition duration-300 ease-in-out transform hover:scale-[1.02]">
+                        Get Recommendations
+                    </button>
+                </div>
+            </form>
+        </div>
+
+
+        {% if recommendations %}
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary pb-2">
+                Products :: {{persona}} :: {{category}}
+            </h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for r in recommendations %}
+                    <div class="bg-card rounded-xl shadow-xl overflow-hidden hover:shadow-2xl transition duration-300 ease-in-out transform hover:-translate-y-1 border border-gray-100">
+                        
+                        <div class="h-60 w-full overflow-hidden bg-gray-200 relative">
+                            <img 
+                            src="{% if r.img_url %}{{ r.img_url }}{% else %}https://placehold.co/400x400/10B981/FFFFFF?text=Sustainable+Item{% endif %}" 
+                            alt="{{ r.title }}" 
+                            class="w-full h-64 object-cover rounded-2xl transition duration-300 hover:scale-105"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x400/4B5563/FFFFFF?text=Image+Unavailable';">
+                            
+                            {% if r.EcoFriendly == 1 %}
+                            <span class="absolute top-3 right-3 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                                Eco Friendly {% if r.eco_score == 1 %} : High {% endif %}
+                            </span>
+                            {% else %}
+                            <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                                Non-Eco Friendly
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="p-5">
+                            <h3 class="text-base font-semibold text-gray-900 mb-2 line-clamp-2" title="{{ r.title }}">
+                                {{ r.title }}
+                            </h3>
+
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-2xl font-bold text-gray-800">
+                                        ₹{{ r.price }}
+                                    </p>
+                                    <p class="text-sm font-medium text-gray-500">
+                                        Product ID: {{ r.product_id }}
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20" class="w-4 h-4 mr-1">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.95a1 1 0 00.95.69h4.146c.969 0 1.371 1.24.588 1.81l-3.356 2.44a1 1 0 00-.364 1.118l1.286 3.95c.3.921-.755 1.688-1.54 1.118l-3.356-2.44a1 1 0 00-1.176 0l-3.356 2.44c-.785.57-1.84-.197-1.54-1.118l1.286-3.95a1 1 0 00-.364-1.118L2.08 9.377c-.783-.57-.38-1.81.588-1.81h4.146a1 1 0 00.95-.69l1.285-3.95z"/>
+                                    </svg>
+                                    <span class="text-sm font-semibold">{{ r.rating }}</span>
+                                </div>
+                            </div>
+
+                            <a href="{{ r.url }}" target="_blank"
+                            class="block w-full text-center py-2.5 bg-gray-800 text-white font-medium rounded-lg hover:bg-gray-700 transition duration-200 shadow-md mb-3">
+                                View Product
+                            </a>
+
+                            <form method="POST" action="{% url 'like_product' %}" class="like-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ r.product_id }}">
+                                
+                                <button class="w-full text-center py-2 bg-pink-100 text-pink-600 font-semibold rounded-lg hover:bg-pink-200 transition duration-200 border border-pink-300 like-btn">
+                                    ❤️ Add to Favorites
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="flex justify-center mt-6 space-x-4">
+                {% if page_obj.has_previous %}
+                <a href="?persona={{ persona }}&page={{ page_obj.previous_page_number }}" 
+                   class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 transition duration-200">Previous</a>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                <a href="?persona={{ persona }}&page={{ page_obj.next_page_number }}" 
+                   class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition duration-200">See More</a>
+                {% endif %}
+            </div>
+
+        {% else %}
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mt-10">
+            <h1 class="text-center text-xl font-medium text-gray-500">
+                No recommendations available. Apply different Filters.
+            </h1>
+        </div>
+
+        {% endif %}
+        
+    </div>
+
+    {% if messages %}
+    <div id="like-popup" class="like-popup hidden">
+        {% for msg in messages %}
+            {{ msg }}
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <script src="{% static 'main.js' %}"></script>
+</body>
+</html>
